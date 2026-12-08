@@ -19,6 +19,7 @@ int main(int argc, char* argv[])
         return 1;
     }
 
+    // get the position of read pointer
     auto size = getInput.tellg();
     std::vector<uint8_t> storeRawBytes(size);
 
