@@ -46,14 +46,21 @@ int main(int argc, char* argv[])
         }
     }
 
+    // offset of rodata section
     size_t rodataOffset = shdr[rodataIdx].sh_offset;
     // get the range of bytes till where .rodata is stored 
     size_t rodataRange = shdr[rodataIdx].sh_offset + shdr[rodataIdx].sh_size;
-
+    
+    // store the entire string of characters in rodata section
     std::string_view rodataView(reinterpret_cast<char*>(&storeRawBytes[rodataOffset]), shdr[rodataIdx].sh_size);
 
+    // the string we need to find
     std::string requiredString{"Hello World!"};
+
+    // find the index where the required string starts in the rodata
     size_t textIdx = rodataView.find(requiredString);
+
+    // if the the string does not exist in rodata npos is returned 
     if (textIdx == std::string_view::npos){
         std::cerr << "string not found in the program\n";
         return 1;
@@ -65,6 +72,7 @@ int main(int argc, char* argv[])
         storeRawBytes[i + rodataOffset + textIdx] ^= 0x55;
     }
     
+    // output the new elf
     std::ofstream output("hellowarudo_patched", std::ios::binary);
 
     if (!output){
